@@ -210,6 +210,29 @@ Description: XDG compliant autostarting app for Fluxbox
 	assert(t, c.Binaries[0].Conffiles[1].Hash == "db44b9cbb80456bc68c1225ee9e38fcb")
 }
 
+func TestConffilesStatusFlags(t *testing.T) {
+	const hash = "aa6f407b6895c130f2809755373e739f"
+	for _, flags := range []string{"obsolete", "remove-on-upgrade", "obsolete remove-on-upgrade"} {
+		t.Run(flags, func(t *testing.T) {
+			line := "/etc/misc/foo " + hash + " " + flags
+			var pkg control.BinaryParagraph
+			isok(t, control.Unmarshal(&pkg, strings.NewReader("Conffiles:\n "+line+"\n")))
+			assert(t, len(pkg.Conffiles) == 1)
+			file := pkg.Conffiles[0]
+			assert(t, file.Filename == "/etc/misc/foo")
+			assert(t, file.Algorithm == "md5" && file.Hash == hash)
+			assert(t, strings.TrimSpace(pkg.Values["Conffiles"]) == line)
+		})
+	}
+}
+
+func TestMD5ChecksumNamedObsolete(t *testing.T) {
+	const hash = "aa6f407b6895c130f2809755373e739f"
+	var file control.MD5FileHash
+	isok(t, file.UnmarshalControl(hash+" 42 obsolete"))
+	assert(t, file.Hash == hash && file.Size == 42 && file.Filename == "obsolete")
+}
+
 func TestBinaryParagraphParse(t *testing.T) {
 	// Test Control {{{
 	reader := bufio.NewReader(strings.NewReader(`Source: abc
