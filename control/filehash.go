@@ -127,6 +127,15 @@ func (c *FileHash) unmarshalControl(algorithm, data string) error {
 	c.Algorithm = algorithm
 	vals := strings.Fields(data)
 
+	// dpkg status Conffiles lines start with an absolute path and may
+	// carry flags after the MD5 hash. The raw flags remain in Paragraph.Values.
+	if algorithm == "md5" && len(vals) > 2 && strings.HasPrefix(vals[0], "/") {
+		switch strings.Join(vals[2:], " ") {
+		case "obsolete", "remove-on-upgrade", "obsolete remove-on-upgrade":
+			vals = vals[:2]
+		}
+	}
+
 	switch len(vals) {
 	case 3:
 		c.Hash = vals[0]
