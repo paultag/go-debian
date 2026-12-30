@@ -31,6 +31,43 @@ Foo-Bar: baz
 	assert(t, foo.Value == "foo")
 }
 
+func TestUnmarshalFieldCase(t *testing.T) {
+	var foo TestStruct
+	isok(t, control.Unmarshal(&foo, strings.NewReader(`vALuE: Mixed Case
+VALUE-two: tagged
+fnord-foo-bar: nested
+`)))
+	assert(t, foo.Value == "Mixed Case")
+	assert(t, foo.ValueTwo == "tagged")
+	assert(t, foo.Fnord.FooBar == "nested")
+}
+
+func TestUnmarshalIndexFieldCase(t *testing.T) {
+	var pkg control.BinaryIndex
+	isok(t, control.Unmarshal(&pkg, strings.NewReader(`pACKage: example
+installed-size: 23
+dEPends: libc6
+`)))
+	assert(t, pkg.Package == "example")
+	assert(t, pkg.InstalledSize == 23)
+	assert(t, pkg.Values["pACKage"] == "example")
+	assert(t, pkg.Order[0] == "pACKage")
+	deps := pkg.GetDepends()
+	assert(t, len(deps.Relations) == 1)
+	assert(t, deps.Relations[0].Possibilities[0].Name == "libc6")
+}
+
+func TestUnmarshalPrefersExactFieldCase(t *testing.T) {
+	var foo TestStruct
+	isok(t, control.Unmarshal(&foo, strings.NewReader("Value: first\nvalue: second\n")))
+	assert(t, foo.Value == "first")
+}
+
+func TestUnmarshalAmbiguousFieldCase(t *testing.T) {
+	var foo TestStruct
+	notok(t, control.Unmarshal(&foo, strings.NewReader("VALUE: first\nvalue: second\n")))
+}
+
 func TestBasicArrayUnmarshal(t *testing.T) {
 	foo := []TestStruct{}
 	isok(t, control.Unmarshal(&foo, strings.NewReader(`Value: foo
