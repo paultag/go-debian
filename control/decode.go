@@ -50,10 +50,9 @@ type Unmarshallable interface {
 // struct as needed. If a list of structs is given, unpack all RFC822
 // Paragraphs into the structs.
 //
-// This code will attempt to unpack it into the struct based on the
-// literal name of the key, compared byte-for-byte. If this is not
-// OK, the struct tag `control:""` can be used to define the key to use
-// in the RFC822 stream.
+// Field names are matched exactly first, then case-insensitively.
+// If multiple names match only by case, the field is treated as missing.
+// The struct tag `control:""` can be used to override the name to look up.
 //
 // If you're unpacking into a list of strings, you have the option of defining
 // a string to split tokens on (`delim:", "`), and things to strip off each
@@ -178,7 +177,7 @@ func decodeStruct(p Paragraph, into reflect.Value) error {
 			}
 		}
 
-		if value, ok := p.Values[paragraphKey]; ok {
+		if value, ok := p.Values[p.fieldKey(paragraphKey)]; ok {
 			if err := decodeStructValue(field, fieldType, value); err != nil {
 				return err
 			}

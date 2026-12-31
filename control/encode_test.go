@@ -42,6 +42,15 @@ X-A-Test: Foo
 `)
 }
 
+func TestMarshalOriginalFieldCase(t *testing.T) {
+	var el TestParaMarshalStruct
+	isok(t, control.Unmarshal(&el, strings.NewReader("fOO: old\nX-Extra: keep\n")))
+	el.Foo = "new"
+	var out bytes.Buffer
+	isok(t, control.Marshal(&out, el))
+	assert(t, out.String() == "fOO: new\nX-Extra: keep\n")
+}
+
 func TestBasicMarshal(t *testing.T) {
 	testStruct := TestMarshalStruct{Foo: "Hello"}
 

@@ -43,6 +43,25 @@ type Paragraph struct {
 
 // Paragraph Helpers {{{
 
+// fieldKey resolves a field name without changing the spelling stored in the
+// paragraph. Prefer an exact match. If a malformed paragraph has multiple
+// case variants and none matches exactly, don't guess based on map order.
+func (p Paragraph) fieldKey(key string) string {
+	if _, ok := p.Values[key]; ok {
+		return key
+	}
+	match := key
+	for name := range p.Values {
+		if strings.EqualFold(name, key) {
+			if match != key {
+				return key
+			}
+			match = name
+		}
+	}
+	return match
+}
+
 func (p *Paragraph) Set(key, value string) {
 	if _, found := p.Values[key]; found {
 		/* We've got the key */
@@ -86,11 +105,12 @@ func (p *Paragraph) Update(other Paragraph) Paragraph {
 	}
 
 	for _, el := range other.Order {
-		if _, ok := seen[el]; !ok {
-			ret.Order = append(ret.Order, el)
-			seen[el] = true
+		key := p.fieldKey(el)
+		if _, ok := seen[key]; !ok {
+			ret.Order = append(ret.Order, key)
+			seen[key] = true
 		}
-		ret.Values[el] = other.Values[el]
+		ret.Values[key] = other.Values[el]
 	}
 
 	return ret
