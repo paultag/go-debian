@@ -249,7 +249,11 @@ func parseInto(result *Version, input string) error {
 		}
 	}
 
-	if len(result.Version) > 0 && !unicode.IsDigit(rune(result.Version[0])) {
+	if len(result.Version) == 0 {
+		return fmt.Errorf("version number is empty")
+	}
+
+	if !unicode.IsDigit(rune(result.Version[0])) {
 		return fmt.Errorf("version number does not start with digit")
 	}
 

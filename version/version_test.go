@@ -295,6 +295,17 @@ func TestParseEmptyUpstreamVersionAfterEpoch(t *testing.T) {
 	}
 }
 
+func TestParseEmptyUpstreamVersion(t *testing.T) {
+	errExpected := "version number is empty"
+	for _, value := range []string{"-1", "0:-1", "1:-0"} {
+		if _, err := Parse(value); err == nil {
+			t.Errorf("Expected an error, but %q was parsed without an error", value)
+		} else if err.Error() != errExpected {
+			t.Errorf("Expected error %q, but received error %q when parsing %q", errExpected, err, value)
+		}
+	}
+}
+
 func TestParseVersionWithEmbeddedSpaces(t *testing.T) {
 	if _, err := Parse("0:0 0-1"); err == nil {
 		t.Errorf("Expected an error, but %q was parsed without an error", "0:0 0-1")
